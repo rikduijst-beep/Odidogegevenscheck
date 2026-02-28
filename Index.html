@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Odido Datalek Checker</title>
+  <meta name="description" content="Gratis checkpagina: controleer of jouw gegevens mogelijk in (bekende) lekken voorkomen. Doorverwijzing naar officiële checkers." />
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; line-height: 1.5; background: #fff; color:#111; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .card { border: 1px solid #e5e5e5; border-radius: 14px; padding: 18px; margin: 14px 0; }
+    h1 { margin: 0 0 10px; }
+    .muted { color: #666; }
+    .row { display:flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    button, a.btn {
+      display:inline-block; padding: 12px 14px; border-radius: 12px; border: 1px solid #ddd;
+      text-decoration:none; color:#111; background:#f7f7f7; cursor:pointer; font-weight:600;
+    }
+    button:hover, a.btn:hover { background:#efefef; }
+    input { width: 100%; max-width: 520px; padding: 12px; font-size: 16px; border-radius: 12px; border: 1px solid #ddd; }
+    .note { background:#fafafa; border-left: 4px solid #ddd; padding: 12px; border-radius: 10px; }
+    ul { margin: 8px 0 0 20px; }
+    .small { font-size: 14px; }
+    .footer { margin-top: 18px; font-size: 13px; color:#777; }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <h1>Odido datalek checker (gratis)</h1>
+  <p class="muted">
+    Deze site doet geen “hacks” en slaat niks op. Je wordt doorgestuurd naar bekende, publieke checkers.
+    <br><b>Let op:</b> “Niet gevonden” betekent alleen: niet gevonden in bekende/verwerkte lekken.
+  </p>
+
+  <div class="card">
+    <h2>1) Check specifiek (Odido-incident):</h2>
+    <p class="muted">Gebruik de Odido-checker van DataGelekt (publieke checker).</p>
+    <div class="row">
+      <a class="btn" href="https://www.datagelekt.nl/odido/" target="_blank" rel="noopener noreferrer">
+        Open Odido checker (DataGelekt)
+      </a>
+      <a class="btn" href="https://www.odido.nl/veiligheid-eng" target="_blank" rel="noopener noreferrer">
+        Odido info & updates
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2) Check je e-mail in bekende datalekken:</h2>
+    <p class="muted">Dit opent Have I Been Pwned met jouw e-mail alvast ingevuld.</p>
+
+    <label for="email"><b>Jouw e-mail</b></label><br/>
+    <input id="email" type="email" placeholder="jij@voorbeeld.nl" autocomplete="email" />
+    <div class="row">
+      <button id="hibpBtn">Open HIBP check</button>
+      <a class="btn" href="https://www.politie.nl/informatie/checkjehack.html" target="_blank" rel="noopener noreferrer">
+        Politie: Check je hack
+      </a>
+    </div>
+
+    <p class="small muted" id="hint"></p>
+  </div>
+
+  <div class="card">
+    <h2>Wat doen als je gegevens “gevonden” zijn?</h2>
+    <div class="note">
+      <ul>
+        <li><b>Trap niet in phishing:</b> typ sites zelf in, klik niet op “Odido”-linkjes uit sms/mail.</li>
+        <li><b>Wachtwoorden:</b> verander wachtwoorden die je hergebruikt (begin bij je e-mailaccount).</li>
+        <li><b>2FA aan:</b> zet tweestapsverificatie aan op e-mail, Odido-account, bank, socials.</li>
+        <li><b>Let op bank/IBAN:</b> check transacties en neem bij rare dingen direct contact op met je bank.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer">
+    Disclaimer: Deze pagina is een doorverwijzer naar publieke checkers. Er is geen garantie dat alle lekken erin zitten.
+  </div>
+</div>
+
+<script>
+  const emailEl = document.getElementById('email');
+  const hibpBtn = document.getElementById('hibpBtn');
+  const hint = document.getElementById('hint');
+
+  function cleanEmail(v){ return (v || '').trim(); }
+  function isLikelyEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+  function updateHint() {
+    const e = cleanEmail(emailEl.value);
+    if (!e) { hint.textContent = ''; return; }
+    hint.textContent = isLikelyEmail(e) ? 'Klaar om te openen.' : 'Dit lijkt geen geldig e-mailadres.';
+  }
+
+  emailEl.addEventListener('input', updateHint);
+
+  hibpBtn.addEventListener('click', () => {
+    const e = cleanEmail(emailEl.value);
+    if (!isLikelyEmail(e)) {
+      alert('Vul een geldig e-mailadres in.');
+      return;
+    }
+    // HIBP ondersteunt een URL met account parameter (redirect naar checkpagina)
+    const url = 'https://haveibeenpwned.com/?account=' + encodeURIComponent(e);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  });
+</script>
+</body>
+</html>
